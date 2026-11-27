@@ -205,7 +205,7 @@ echo json_encode(array('value_b64'=>base64_encode($first), 'again_b64'=>base64_e
                     require(checks['beast.order'] == expected_status
                             and diagnostic.returncode == (0 if expected_status == 'pass' else 1),
                             'Diagnostic did not identify the real beast registration order')
-                    require(not fastcgi.rows(captures), 'Diagnostics unexpectedly captured the target script')
+                    require(not (captures / 'index.jsonl').exists(), 'Diagnostics unexpectedly captured the target script')
                 print('PASS diagnostics: real decrypt/beast registration order and reversed-order failure')
             for _ in range(2):
                 require(value_matches(execute([*proper, str(project / 'index.php')]), value), 'Capture run failed')
