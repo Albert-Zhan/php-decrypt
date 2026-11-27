@@ -177,6 +177,16 @@ examples/run-demo.sh /tmp/php-decrypt-demo
 - **扩展组合：** 已在 PHP 7.4.33 NTS 的 CLI/FPM 验证 php-beast 2.7 的 DES、AES 和 ASCII BASE64；必须先加载 `decrypt.so`，再加载 `beast.so`。中文 BASE64 存在上游问题，详见 [php-beast 集成验证](docs/beast-testing.md)。其他加密扩展及 OPcache/Xdebug 组合仍需逐一验证。
 - **写入与恢复：** 源码通过同目录临时文件完整写入后再重命名发布，但多个输出文件之间没有事务保证。异常中断及同步选项的边界见[存储与恢复](docs/storage.md#写入与故障恢复)。
 
+## 环境诊断
+
+遇到“没有捕获”时，使用与实际捕获相同的 PHP、INI 和 `-d` 参数运行：
+
+```bash
+php tools/diagnose.php --source /path/to/project/index.php
+```
+
+工具检查模块、实际 INI、beast 注册顺序、项目边界、输出权限、符号链接、过滤配置和 OPcache。默认不执行目标脚本；`--probe-write` 可显式测试输出目录的写入/锁/重命名，`--json` 输出结构化报告。它只反映当前 CLI 进程，FPM 需另核对 worker 配置与用户。详细用法、退出码及检查边界见[环境诊断](docs/diagnostics.md)。
+
 ## 测试与开发
 
 Linux 和 macOS 均可用以下脚本在独立目录构建并运行 PHPT；构建目录应使用仓库之外的新空目录，PHP 工具路径需替换为实际值：

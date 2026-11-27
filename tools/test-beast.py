@@ -192,6 +192,21 @@ echo json_encode(array('value_b64'=>base64_encode($first), 'again_b64'=>base64_e
                 print('UPSTREAM ISSUE BASE64 unicode: beast-only baseline and encoded payload are corrupt')
                 continue
             proper = [*cli, *extension_args([args.decrypt, args.beast]), *settings]
+            if algorithm == 'DES' and language == 'ascii':
+                # Diagnose the real module registration order, with no fixture execution.
+                for modules, expected_status in (([args.decrypt, args.beast], 'pass'),
+                                                  ([args.beast, args.decrypt], 'fail')):
+                    diagnostic = subprocess.run([*cli, *extension_args(modules), *settings,
+                                                 str(TOOLS / 'diagnose.php'), '--source', str(project / 'index.php'), '--json'],
+                                                capture_output=True, timeout=15)
+                    require(not diagnostic.stderr, 'Diagnostic stderr: ' + repr(diagnostic.stderr))
+                    diagnostic_report = json.loads(diagnostic.stdout)
+                    checks = {check['id']: check['status'] for check in diagnostic_report['checks']}
+                    require(checks['beast.order'] == expected_status
+                            and diagnostic.returncode == (0 if expected_status == 'pass' else 1),
+                            'Diagnostic did not identify the real beast registration order')
+                    require(not fastcgi.rows(captures), 'Diagnostics unexpectedly captured the target script')
+                print('PASS diagnostics: real decrypt/beast registration order and reversed-order failure')
             for _ in range(2):
                 require(value_matches(execute([*proper, str(project / 'index.php')]), value), 'Capture run failed')
                 check_store(cli, captures, expected)
