@@ -2,13 +2,15 @@ name: macOS compatibility verification
 
 on:
   push:
-    branches: [master, verification/macos]
-  pull_request:
-    branches: [master]
+    branches: [verification/macos]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: macos-standalone-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:
